@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHelper Pro - 취업 준비 올인원</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{width:100%;height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f7fa;color:#1e293b}
+        .container{display:flex;height:100vh;flex-direction:column}
+        header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+        .header-title{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+        .header-info{display:flex;gap:16px;font-size:12px;opacity:.9}
+        .main{display:flex;flex:1;overflow:hidden}
+        .sidebar{width:240px;background:white;border-right:1px solid #e2e8f0;overflow-y:auto;padding:16px;flex-shrink:0}
+        .sidebar-section{margin-bottom:16px}
+        .section-title{font-size:10px;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:6px;letter-spacing:1px}
+        .nav-item{padding:10px;margin-bottom:4px;border-radius:8px;cursor:pointer;transition:all .2s;font-size:13px;border-left:3px solid transparent}
+        .nav-item:hover{background:#f0f0f0}
+        .nav-item.active{background:linear-gradient(90deg,rgba(102,126,234,.1),rgba(118,75,162,.1));border-left-color:#667eea;color:#667eea;font-weight:600}
+        .progress-card{background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:14px;border-radius:10px;margin-bottom:12px}
+        .progress-stat{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px}
+        .progress-bar{width:100%;height:5px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden}
+        .progress-fill{height:100%;background:rgba(255,255,255,.8);width:0%;transition:width .3s}
+        .content{flex:1;overflow-y:auto;padding:32px}
+        .page{display:none}.page.active{display:block;animation:fadeIn .3s}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .page-title{font-size:26px;font-weight:700;margin-bottom:8px}
+        .page-desc{color:#94a3b8;margin-bottom:24px;font-size:14px}
+        .card{background:white;border-radius:12px;border:1px solid #e2e8f0;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+        .card:hover{box-shadow:0 4px 12px rgba(0,0,0,.08)}
+        .card-title{font-size:15px;font-weight:700;margin-bottom:12px}
+        .form-group{margin-bottom:12px}
+        label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+        input,textarea,select{width:100%;padding:9px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;transition:all .2s}
+        input:focus,textarea:focus,select:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1)}
+        textarea{resize:vertical;min-height:80px}
+        .btn{padding:9px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:all .2s}
+        .btn-primary{background:linear-gradient(135deg,#667eea,#764ba2);color:white}
+        .btn-primary:active{transform:scale(.97)}
+        .btn-secondary{background:#f0f0f0;color:#667eea}
+        .btn-danger{background:#fee2e2;color:#dc2626}
+        .btn-success{background:#dcfce7;color:#16a34a}
+        .btn-block{width:100%}
+        .btn-small{padding:5px 10px;font-size:11px}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+        .item{background:#f8fafc;border-radius:8px;padding:14px;border-left:3px solid #667eea;margin-bottom:10px}
+        .item-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:8px}
+        .item-title{font-weight:600;font-size:14px}
+        .item-meta{font-size:11px;color:#94a3b8;margin-top:2px}
+        .item-content{font-size:12px;line-height:1.6;color:#64748b}
+        .badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:600}
+        .badge-blue{background:rgba(102,126,234,.1);color:#667eea}
+        .badge-green{background:#dcfce7;color:#16a34a}
+        .badge-yellow{background:#fef3c7;color:#d97706}
+        .badge-red{background:#fee2e2;color:#dc2626}
+        .badge-purple{background:rgba(118,75,162,.1);color:#764ba2}
+        .stat-box{flex:1;min-width:120px;background:white;padding:16px;border-radius:12px;border:1px solid #e2e8f0;text-align:center}
+        .stat-label{font-size:11px;color:#94a3b8;margin-bottom:4px}
+        .stat-val{font-size:28px;font-weight:700;color:#667eea}
+        .empty{text-align:center;padding:40px 20px;color:#94a3b8;font-size:13px}
+        .star-guide{background:linear-gradient(135deg,rgba(102,126,234,.05),rgba(118,75,162,.05));border-left:3px solid #667eea;padding:12px;border-radius:8px;margin-bottom:16px;font-size:12px;line-height:1.6}
+        .star-guide strong{color:#667eea}
+        .checklist{display:flex;flex-direction:column;gap:8px}
+        .checklist-item{display:flex;align-items:flex-start;gap:8px;padding:8px;background:#f5f7fa;border-radius:6px;font-size:12px}
+        .checklist-item input[type="checkbox"]{width:auto;margin-top:2px;cursor:pointer}
+        .checklist-item label{margin:0;flex:1;cursor:pointer;font-weight:400}
+        .quality-score{display:flex;gap:8px;margin-top:12px;padding:10px;background:#f5f7fa;border-radius:8px;align-items:center;font-size:13px;font-weight:600}
+        .quality-badge{padding:5px 10px;border-radius:16px;font-weight:600;font-size:11px}
+        .modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.3)}
+        .modal.active{display:flex;align-items:center;justify-content:center}
+        .modal-content{background:white;padding:28px;border-radius:12px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+        .modal-header{font-size:18px;font-weight:700;margin-bottom:16px}
+        .modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#94a3b8}
+
+        /* Quiz */
+        .quiz-card{background:white;border:2px solid #e2e8f0;border-radius:16px;padding:28px;margin-bottom:16px;text-align:center}
+        .quiz-question{font-size:18px;font-weight:700;margin-bottom:20px;line-height:1.5}
+        .quiz-options{display:flex;flex-direction:column;gap:10px}
+        .quiz-option{padding:14px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;font-size:14px;transition:all .2s;text-align:left}
+        .quiz-option:hover{border-color:#667eea;background:rgba(102,126,234,.05)}
+        .quiz-option.correct{border-color:#16a34a;background:#dcfce7;color:#16a34a;font-weight:600}
+        .quiz-option.wrong{border-color:#dc2626;background:#fee2e2;color:#dc2626;font-weight:600}
+        .quiz-option.disabled{pointer-events:none}
+        .quiz-progress{display:flex;gap:6px;justify-content:center;margin-bottom:20px}
+        .quiz-dot{width:10px;height:10px;border-radius:50%;background:#e2e8f0}
+        .quiz-dot.done{background:#16a34a}
+        .quiz-dot.wrong-dot{background:#dc2626}
+        .quiz-dot.current{background:#667eea}
+        .quiz-category-btn{padding:10px 16px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;background:white;text-align:center}
+        .quiz-category-btn:hover,.quiz-category-btn.active{border-color:#667eea;background:rgba(102,126,234,.1);color:#667eea}
+        .quiz-explanation{margin-top:16px;padding:16px;background:#f0fdf4;border-radius:10px;border-left:3px solid #16a34a;font-size:13px;line-height:1.6;text-align:left}
+
+        /* Timer */
+        .timer-display{font-size:72px;font-weight:700;text-align:center;color:#667eea;font-variant-numeric:tabular-nums;margin:20px 0}
+        .timer-controls{display:flex;gap:12px;justify-content:center;margin-bottom:20px}
+        .timer-btn{width:60px;height:60px;border-radius:50%;border:none;font-size:24px;cursor:pointer;transition:all .2s}
+        .timer-btn:active{transform:scale(.9)}
+        .timer-start{background:linear-gradient(135deg,#667eea,#764ba2);color:white}
+        .timer-pause{background:#fbbf24;color:white}
+        .timer-reset{background:#e2e8f0;color:#64748b}
+        .timer-log{font-size:12px;padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between}
+
+        /* Memo */
+        .memo-item{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;margin-bottom:10px}
+        .memo-item .item-title{color:#92400e}
+
+        /* Todo */
+        .todo-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;margin-bottom:6px;background:#f8fafc;border:1px solid #e2e8f0}
+        .todo-item.done{opacity:.5;text-decoration:line-through}
+        .todo-item input[type="checkbox"]{width:auto;cursor:pointer}
+        .todo-text{flex:1;font-size:13px}
+        .todo-priority{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px}
+        .priority-high{background:#fee2e2;color:#dc2626}
+        .priority-mid{background:#fef3c7;color:#d97706}
+        .priority-low{background:#dcfce7;color:#16a34a}
+
+        @media(max-width:768px){
+            .sidebar{display:none}.content{padding:16px}
+            .header-info{display:none}.grid{grid-template-columns:1fr}
+            .timer-display{font-size:48px}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title">JobHelper Pro</div>
+            <div class="header-info">
+                <span>지원 <strong id="appliedCount">0</strong></span>
+                <span>합격 <strong id="passedCount">0</strong></span>
+                <span>진행률 <strong id="progressPercent">0</strong>%</span>
+            </div>
+        </header>
+
+        <div class="main">
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="progress-card">
+                        <div class="progress-stat"><span>이력서</span><span id="resumeProgress">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="resumeBar"></div></div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-stat"><span>자소서</span><span id="coverProgress">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="coverBar"></div></div>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-stat"><span>지원</span><span id="applyProgress">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="applyBar"></div></div>
+                    </div>
+                </div>
+                <div class="sidebar-section">
+                    <div class="section-title">취업관리</div>
+                    <div class="nav-item active" onclick="goTo('dashboard')">📊 대시보드</div>
+                    <div class="nav-item" onclick="goTo('resume')">📝 이력서</div>
+                    <div class="nav-item" onclick="goTo('cover-letter')">✍️ 자소서</div>
+                    <div class="nav-item" onclick="goTo('experience')">🌟 경험</div>
+                    <div class="nav-item" onclick="goTo('competency')">💪 역량</div>
+                    <div class="nav-item" onclick="goTo('portfolio')">📂 포트폴리오</div>
+                    <div class="nav-item" onclick="goTo('jobs')">💼 지원현황</div>
+                    <div class="nav-item" onclick="goTo('interview')">🤝 면접준비</div>
+                </div>
+                <div class="sidebar-section">
+                    <div class="section-title">학습/생산성</div>
+                    <div class="nav-item" onclick="goTo('knowledge')">📚 시사상식</div>
+                    <div class="nav-item" onclick="goTo('timer')">⏱️ 공부시간</div>
+                    <div class="nav-item" onclick="goTo('memo')">📋 메모</div>
+                    <div class="nav-item" onclick="goTo('todo')">✅ 할일</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Dashboard -->
+                <div id="dashboard" class="page active">
+                    <div class="page-title">📊 대시보드</div>
+                    <p class="page-desc">취업 준비 현황을 한눈에 확인하세요</p>
+                    <div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap">
+                        <div class="stat-box"><div class="stat-label">총 지원</div><div class="stat-val" id="totalApply">0</div></div>
+                        <div class="stat-box"><div class="stat-label">면접 예정</div><div class="stat-val" id="interviewCount">0</div></div>
+                        <div class="stat-box"><div class="stat-label">최종 합격</div><div class="stat-val" id="finalPass">0</div></div>
+                        <div class="stat-box"><div class="stat-label">시사 정답률</div><div class="stat-val" id="quizRate">0<span style="font-size:14px">%</span></div></div>
+                    </div>
+                    <div class="grid">
+                        <div class="card">
+                            <div class="card-title">📝 자소서 유형별</div>
+                            <div id="coverTypeStats"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">⏱️ 오늘 공부시간</div>
+                            <div id="todayStudy" style="font-size:32px;font-weight:700;color:#667eea;text-align:center;padding:20px">00:00:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resume -->
+                <div id="resume" class="page">
+                    <div class="page-title">📝 이력서</div>
+                    <p class="page-desc">기본 정보와 학력, 경력을 관리하세요</p>
+                    <div class="card">
+                        <div class="card-title">기본 정보</div>
+                        <div class="grid">
+                            <div class="form-group"><label>이름</label><input type="text" id="resName" placeholder="이름"></div>
+                            <div class="form-group"><label>생년월일</label><input type="date" id="resBirth"></div>
+                            <div class="form-group"><label>전화번호</label><input type="tel" id="resPhone" placeholder="010-0000-0000"></div>
+                            <div class="form-group"><label>이메일</label><input type="email" id="resEmail" placeholder="email@example.com"></div>
+                        </div>
+                        <div class="form-group"><label>주소</label><input type="text" id="resAddr" placeholder="주소"></div>
+                        <button class="btn btn-primary" onclick="saveResume()">저장</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">학력 <button class="btn btn-secondary btn-small" onclick="addEducation()">+ 추가</button></div>
+                        <div id="educationList"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">경력 <button class="btn btn-secondary btn-small" onclick="addCareer()">+ 추가</button></div>
+                        <div id="careerList"></div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="downloadResume()">📥 이력서 다운로드</button>
+                </div>
+
+                <!-- Cover Letter -->
+                <div id="cover-letter" class="page">
+                    <div class="page-title">✍️ 자기소개서</div>
+                    <p class="page-desc">기업별 자기소개서를 관리하세요</p>
+                    <div class="card">
+                        <div class="card-title">새 자기소개서</div>
+                        <div class="grid">
+                            <div class="form-group"><label>회사명</label><input type="text" id="coverCompany" placeholder="회사명"></div>
+                            <div class="form-group"><label>직무</label><input type="text" id="coverPosition" placeholder="지원 직무"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>기업 유형</label>
+                            <select id="coverType" onchange="updateCoverGuide()">
+                                <option value="private">💼 사기업</option>
+                                <option value="public">🏛️ 공기업</option>
+                            </select>
+                        </div>
+                        <div id="typeGuide" style="background:#f5f7fa;padding:10px;border-radius:8px;margin-bottom:12px;font-size:11px;line-height:1.5"></div>
+                        <div class="form-group"><label>📍 기관/회사 연구</label><textarea id="coverResearch" placeholder="비전/가치, 최근 이슈, JD 핵심 키워드..."></textarea></div>
+                        <div class="form-group"><label>자기소개서</label><textarea id="coverText" style="min-height:150px" placeholder="자기소개서 내용을 작성하세요..."></textarea></div>
+                        <button class="btn btn-primary btn-block" onclick="addCoverLetter()">저장</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📝 자기소개서 목록</div>
+                        <div id="coverLetterList"></div>
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div id="experience" class="page">
+                    <div class="page-title">🌟 경험</div>
+                    <p class="page-desc">STAR 구조로 경험을 정리하세요</p>
+                    <div class="card">
+                        <div class="card-title">경험 추가</div>
+                        <div class="star-guide"><strong>💡 STAR 방법!</strong> <strong>S</strong>ituation → <strong>T</strong>ask → <strong>A</strong>ction → <strong>R</strong>esult (숫자!)</div>
+                        <div class="grid">
+                            <div class="form-group"><label>제목</label><input type="text" id="expTitle" placeholder="프로젝트명, 인턴십 등"></div>
+                            <div class="form-group"><label>분류</label><select id="expType"><option value="project">프로젝트</option><option value="internship">인턴십</option><option value="education">교육</option><option value="award">수상</option><option value="activity">대외활동</option></select></div>
+                        </div>
+                        <div class="form-group"><label>기간</label><input type="text" id="expPeriod" placeholder="2024.01 - 2024.03"></div>
+                        <div class="form-group"><label>📍 Situation</label><textarea id="expS" placeholder="어떤 배경/문제가 있었나?"></textarea></div>
+                        <div class="form-group"><label>🎯 Task</label><textarea id="expT" placeholder="내 역할/목표는?"></textarea></div>
+                        <div class="form-group"><label>⚡ Action</label><textarea id="expA" placeholder="구체적으로 한 행동은?"></textarea></div>
+                        <div class="form-group"><label>✅ Result</label><textarea id="expR" placeholder="결과는? 숫자로! (매출 20%↑, 100명 영향 등)"></textarea></div>
+                        <button class="btn btn-primary btn-block" onclick="addExperience()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">경험 목록</div><div id="experienceList"></div></div>
+                </div>
+
+                <!-- Competency -->
+                <div id="competency" class="page">
+                    <div class="page-title">💪 역량</div>
+                    <p class="page-desc">내 역량을 정의하고 경험과 연결하세요</p>
+                    <div class="card">
+                        <div class="card-title">역량 추가</div>
+                        <div class="form-group"><label>역량명</label><input type="text" id="compName" placeholder="리더십, 문제해결력, 소통능력 등"></div>
+                        <div class="form-group"><label>설명</label><textarea id="compDesc" placeholder="이 역량이 무엇이고 왜 중요한지"></textarea></div>
+                        <div class="form-group"><label>레벨</label><select id="compLevel"><option value="beginner">초급</option><option value="intermediate">중급</option><option value="advanced">고급</option></select></div>
+                        <div class="form-group"><label>증거</label><textarea id="compEvidence" placeholder="이 역량을 증명하는 경험, 성과..."></textarea></div>
+                        <button class="btn btn-primary btn-block" onclick="addCompetency()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">내 역량</div><div id="competencyList"></div></div>
+                </div>
+
+                <!-- Portfolio -->
+                <div id="portfolio" class="page">
+                    <div class="page-title">📂 포트폴리오</div>
+                    <p class="page-desc">프로젝트와 링크를 관리하세요</p>
+                    <div class="card">
+                        <div class="card-title">프로젝트 추가</div>
+                        <div class="form-group"><label>프로젝트명</label><input type="text" id="projName" placeholder="프로젝트명"></div>
+                        <div class="form-group"><label>설명</label><textarea id="projDesc" placeholder="프로젝트 설명"></textarea></div>
+                        <div class="grid">
+                            <div class="form-group"><label>기술 스택</label><input type="text" id="projTech" placeholder="React, Python 등"></div>
+                            <div class="form-group"><label>링크</label><input type="text" id="projLink" placeholder="GitHub/Demo URL"></div>
+                        </div>
+                        <button class="btn btn-primary btn-block" onclick="addPortfolio()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">프로젝트</div><div id="portfolioList"></div></div>
+                </div>
+
+                <!-- Jobs -->
+                <div id="jobs" class="page">
+                    <div class="page-title">💼 지원현황</div>
+                    <p class="page-desc">지원 내역과 진행 상태를 관리하세요</p>
+                    <div class="card">
+                        <div class="card-title">지원 추가</div>
+                        <div class="grid">
+                            <div class="form-group"><label>회사명</label><input type="text" id="jobCompany" placeholder="회사명"></div>
+                            <div class="form-group"><label>직무</label><input type="text" id="jobPosition" placeholder="직무"></div>
+                        </div>
+                        <div class="grid">
+                            <div class="form-group"><label>지원일</label><input type="date" id="jobDate"></div>
+                            <div class="form-group"><label>상태</label><select id="jobStatus"><option value="apply">지원</option><option value="doc">서류 합격</option><option value="1st">1차 면접</option><option value="2nd">2차 면접</option><option value="final">최종 면접</option><option value="pass">합격</option><option value="fail">불합격</option></select></div>
+                        </div>
+                        <div class="form-group"><label>회사규모</label><select id="jobSize"><option value="대기업">대기업</option><option value="중견기업">중견기업</option><option value="중소기업">중소기업</option><option value="스타트업">스타트업</option><option value="공기업">공기업</option></select></div>
+                        <button class="btn btn-primary btn-block" onclick="addJob()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">지원 목록</div><div id="jobsList"></div></div>
+                </div>
+
+                <!-- Interview -->
+                <div id="interview" class="page">
+                    <div class="page-title">🤝 면접준비</div>
+                    <p class="page-desc">기본 질문 템플릿과 회사별 예상 질문으로 준비하세요</p>
+                    <div class="card">
+                        <div class="card-title">📚 질문 템플릿</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button class="btn btn-secondary" onclick="loadTemplate('basic')">✨ 기본 질문</button>
+                            <button class="btn btn-secondary" onclick="loadTemplate('job')">💼 직무별 질문</button>
+                            <button class="btn btn-secondary" onclick="loadTemplate('personality')">🧠 인성 질문</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">회사별 면접 준비</div>
+                        <div class="grid">
+                            <div class="form-group"><label>회사명</label><input type="text" id="intCompany" placeholder="회사명"></div>
+                            <div class="form-group"><label>직무</label><input type="text" id="intJob" placeholder="직무"></div>
+                        </div>
+                        <div class="form-group"><label>❓ 예상 질문</label><textarea id="intQ" style="min-height:120px" placeholder="면접 예상 질문..."></textarea></div>
+                        <div class="form-group"><label>💡 답변 (STAR 추천)</label><textarea id="intA" style="min-height:120px" placeholder="[S] 상황 [T] 역할 [A] 행동 [R] 결과"></textarea></div>
+                        <button class="btn btn-primary btn-block" onclick="addInterview()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">면접 준비 현황</div><div id="interviewList"></div></div>
+                </div>
+
+                <!-- Knowledge (시사상식) -->
+                <div id="knowledge" class="page">
+                    <div class="page-title">📚 시사상식</div>
+                    <p class="page-desc">매일 5분, 취업 면접/NCS 시사상식을 준비하세요</p>
+
+                    <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+                        <button class="quiz-category-btn active" onclick="setQuizCategory('all')">전체</button>
+                        <button class="quiz-category-btn" onclick="setQuizCategory('economy')">💰 경제</button>
+                        <button class="quiz-category-btn" onclick="setQuizCategory('politics')">🏛️ 정치/법</button>
+                        <button class="quiz-category-btn" onclick="setQuizCategory('society')">👥 사회</button>
+                        <button class="quiz-category-btn" onclick="setQuizCategory('intl')">🌍 국제</button>
+                        <button class="quiz-category-btn" onclick="setQuizCategory('tech')">💻 IT/과학</button>
+                    </div>
+
+                    <div id="quizArea">
+                        <div class="card" style="text-align:center;padding:40px">
+                            <div style="font-size:48px;margin-bottom:16px">📚</div>
+                            <div style="font-size:18px;font-weight:700;margin-bottom:8px">오늘의 시사상식 퀴즈</div>
+                            <p style="color:#94a3b8;margin-bottom:20px">5문제를 풀고 실력을 확인하세요!</p>
+                            <button class="btn btn-primary" onclick="startQuiz()" style="padding:14px 32px;font-size:15px">퀴즈 시작</button>
+                        </div>
+                    </div>
+
+                    <div class="grid" style="margin-top:16px">
+                        <div class="card">
+                            <div class="card-title">📊 학습 통계</div>
+                            <div id="quizStats" style="text-align:center;padding:16px">
+                                <div style="font-size:36px;font-weight:700;color:#667eea" id="totalCorrect">0</div>
+                                <div style="font-size:12px;color:#94a3b8">총 정답 수</div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">❌ 오답노트 <span class="badge badge-red" id="wrongCount">0</span></div>
+                            <div id="wrongNoteList" style="max-height:300px;overflow-y:auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer (공부시간) -->
+                <div id="timer" class="page">
+                    <div class="page-title">⏱️ 공부시간</div>
+                    <p class="page-desc">집중 시간을 기록하고 습관을 만드세요</p>
+                    <div class="card" style="text-align:center">
+                        <div class="form-group" style="max-width:200px;margin:0 auto 16px">
+                            <label>과목/목표</label>
+                            <input type="text" id="timerSubject" placeholder="NCS, 자소서, 영어 등">
+                        </div>
+                        <div class="timer-display" id="timerDisplay">00:00:00</div>
+                        <div class="timer-controls">
+                            <button class="timer-btn timer-start" id="timerStartBtn" onclick="toggleTimer()">▶</button>
+                            <button class="timer-btn timer-reset" onclick="resetTimer()">■</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📅 오늘의 기록</div>
+                        <div id="timerLogs"></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">📊 누적 통계</div>
+                        <div id="timerStats" style="display:flex;gap:16px;flex-wrap:wrap">
+                            <div class="stat-box"><div class="stat-label">오늘</div><div class="stat-val" style="font-size:20px" id="todayTotal">0분</div></div>
+                            <div class="stat-box"><div class="stat-label">이번 주</div><div class="stat-val" style="font-size:20px" id="weekTotal">0분</div></div>
+                            <div class="stat-box"><div class="stat-label">총 누적</div><div class="stat-val" style="font-size:20px" id="allTotal">0분</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Memo -->
+                <div id="memo" class="page">
+                    <div class="page-title">📋 메모</div>
+                    <p class="page-desc">채용공고, 회사 정보, 아이디어를 메모하세요</p>
+                    <div class="card">
+                        <div class="card-title">메모 추가</div>
+                        <div class="form-group"><label>제목</label><input type="text" id="memoTitle" placeholder="메모 제목"></div>
+                        <div class="form-group"><label>카테고리</label><select id="memoCat"><option value="general">일반</option><option value="recruit">채용공고</option><option value="company">회사정보</option><option value="idea">아이디어</option></select></div>
+                        <div class="form-group"><label>내용</label><textarea id="memoContent" style="min-height:120px" placeholder="메모 내용..."></textarea></div>
+                        <button class="btn btn-primary btn-block" onclick="addMemo()">저장</button>
+                    </div>
+                    <div class="card"><div class="card-title">메모 목록</div><div id="memoList"></div></div>
+                </div>
+
+                <!-- Todo -->
+                <div id="todo" class="page">
+                    <div class="page-title">✅ 할일</div>
+                    <p class="page-desc">우선순위를 정하고 체계적으로 관리하세요</p>
+                    <div class="card">
+                        <div class="card-title">할일 추가</div>
+                        <div class="grid">
+                            <div class="form-group"><label>할일</label><input type="text" id="todoText" placeholder="할일 내용"></div>
+                            <div class="form-group"><label>우선순위</label><select id="todoPriority"><option value="high">🔴 높음</option><option value="mid">🟡 보통</option><option value="low">🟢 낮음</option></select></div>
+                        </div>
+                        <div class="form-group"><label>마감일</label><input type="date" id="todoDue"></div>
+                        <button class="btn btn-primary btn-block" onclick="addTodo()">추가</button>
+                    </div>
+                    <div class="card"><div class="card-title">할일 목록</div><div id="todoList"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quality Check Modal -->
+    <div id="qualityModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeQualityModal()">✕</button>
+            <div class="modal-header">✓ 자소서 품질 체크</div>
+            <div id="checklistContainer"></div>
+            <div class="quality-score"><div>점수:</div><div id="qualityBadge" class="quality-badge badge-red">0/8</div></div>
+            <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="closeQualityModal()">확인</button>
+        </div>
+    </div>
+
+    <script>
+    // ===== DATA =====
+    const data={
+        resume:{name:'',birth:'',phone:'',email:'',address:'',education:[],career:[]},
+        coverLetters:[],experiences:[],competencies:[],portfolio:[],jobs:[],interviews:[],
+        memos:[],todos:[],timerLogs:[],
+        quiz:{total:0,correct:0,wrongNotes:[]}
+    };
+
+    function load(){const s=localStorage.getItem('jobhelper-pro');if(s)Object.assign(data,JSON.parse(s));updateAll()}
+    function save(){localStorage.setItem('jobhelper-pro',JSON.stringify(data));updateAll()}
+
+    function goTo(page){
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        document.getElementById(page).classList.add('active');
+        event.target.classList.add('active');
+        if(page==='cover-letter')updateCoverGuide();
+    }
+
+    function updateAll(){updateProgress();updateDashboard();renderResume();renderCoverLetters();renderExperiences();renderCompetencies();renderPortfolio();renderJobs();renderInterviews();renderMemos();renderTodos();renderTimerLogs();renderWrongNotes();updateTimerStats()}
+
+    // ===== PROGRESS =====
+    function updateProgress(){
+        const rc=data.resume.name&&data.resume.education.length>0;
+        const cc=data.coverLetters.length>0;
+        const ac=data.jobs.length;
+        document.getElementById('resumeBar').style.width=(rc?100:0)+'%';
+        document.getElementById('resumeProgress').textContent=(rc?100:0)+'%';
+        document.getElementById('coverBar').style.width=(cc?100:0)+'%';
+        document.getElementById('coverProgress').textContent=(cc?100:0)+'%';
+        const ap=Math.min(ac*20,100);
+        document.getElementById('applyBar').style.width=ap+'%';
+        document.getElementById('applyProgress').textContent=ap+'%';
+        const tp=Math.round(((rc?1:0)+(cc?1:0)+(ap>0?1:0))/3*100);
+        document.getElementById('progressPercent').textContent=tp;
+        document.getElementById('appliedCount').textContent=data.jobs.length;
+        document.getElementById('passedCount').textContent=data.jobs.filter(j=>j.status==='pass').length;
+    }
+
+    function updateDashboard(){
+        document.getElementById('totalApply').textContent=data.jobs.length;
+        document.getElementById('interviewCount').textContent=data.jobs.filter(j=>['1st','2nd','final'].includes(j.status)).length;
+        document.getElementById('finalPass').textContent=data.jobs.filter(j=>j.status==='pass').length;
+        const rate=data.quiz.total>0?Math.round(data.quiz.correct/data.quiz.total*100):0;
+        document.getElementById('quizRate').innerHTML=rate+'<span style="font-size:14px">%</span>';
+        const pc=data.coverLetters.filter(c=>c.type==='private').length;
+        const pu=data.coverLetters.filter(c=>c.type==='public').length;
+        document.getElementById('coverTypeStats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><div style="background:rgba(118,75,162,.05);padding:12px;border-radius:6px;text-align:center"><div style="font-size:22px;font-weight:700;color:#764ba2">💼 ${pc}</div><div style="font-size:11px;color:#94a3b8">사기업</div></div><div style="background:rgba(102,126,234,.05);padding:12px;border-radius:6px;text-align:center"><div style="font-size:22px;font-weight:700;color:#667eea">🏛️ ${pu}</div><div style="font-size:11px;color:#94a3b8">공기업</div></div></div>`;
+    }
+
+    // ===== RESUME =====
+    function saveResume(){data.resume.name=document.getElementById('resName').value;data.resume.birth=document.getElementById('resBirth').value;data.resume.phone=document.getElementById('resPhone').value;data.resume.email=document.getElementById('resEmail').value;data.resume.address=document.getElementById('resAddr').value;save();alert('✅ 저장!')}
+    function addEducation(){const s=prompt('학교명:');if(!s)return;data.resume.education.push({id:Date.now(),school:s,major:prompt('전공:')||'',period:prompt('기간:')||''});save()}
+    function deleteEducation(id){data.resume.education=data.resume.education.filter(e=>e.id!==id);save()}
+    function addCareer(){const c=prompt('회사명:');if(!c)return;data.resume.career.push({id:Date.now(),company:c,position:prompt('직책:')||'',period:prompt('기간:')||'',desc:prompt('업무:')||''});save()}
+    function deleteCareer(id){data.resume.career=data.resume.career.filter(c=>c.id!==id);save()}
+    function renderResume(){
+        document.getElementById('educationList').innerHTML=data.resume.education.length===0?'<div class="empty">학력 없음</div>':data.resume.education.map(e=>`<div class="item"><div class="item-header"><div><div class="item-title">${e.school}</div><div class="item-meta">${e.major} | ${e.period}</div></div><button class="btn btn-danger btn-small" onclick="deleteEducation(${e.id})">삭제</button></div></div>`).join('');
+        document.getElementById('careerList').innerHTML=data.resume.career.length===0?'<div class="empty">경력 없음</div>':data.resume.career.map(c=>`<div class="item"><div class="item-header"><div><div class="item-title">${c.company}</div><div class="item-meta">${c.position} | ${c.period}</div></div><button class="btn btn-danger btn-small" onclick="deleteCareer(${c.id})">삭제</button></div><div class="item-content">${c.desc}</div></div>`).join('');
+        if(data.resume.name){document.getElementById('resName').value=data.resume.name;document.getElementById('resBirth').value=data.resume.birth;document.getElementById('resPhone').value=data.resume.phone;document.getElementById('resEmail').value=data.resume.email;document.getElementById('resAddr').value=data.resume.address}
+    }
+    function downloadResume(){let t=`이력서\n\n【기본정보】\n이름: ${data.resume.name}\n생년월일: ${data.resume.birth}\n전화: ${data.resume.phone}\n이메일: ${data.resume.email}\n주소: ${data.resume.address}\n\n【학력】\n`;data.resume.education.forEach(e=>{t+=`${e.school} ${e.major} (${e.period})\n`});t+=`\n【경력】\n`;data.resume.career.forEach(c=>{t+=`${c.company} ${c.position} (${c.period})\n${c.desc}\n\n`});const b=new Blob([t],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='이력서.txt';a.click()}
+
+    // ===== COVER LETTER =====
+    function updateCoverGuide(){const t=document.getElementById('coverType').value;document.getElementById('typeGuide').innerHTML=t==='private'?'<strong>💼 사기업</strong>: STAR 구조 + 성과/임팩트 + 숫자 + 창의성 + "왜 이 회사?"':'<strong>🏛️ 공기업</strong>: 공직소양(책임감/성실/청렴) + 공공가치 + 사회문제 해결 + 기관 사명 연결'}
+    function addCoverLetter(){const c=document.getElementById('coverCompany').value.trim();const t=document.getElementById('coverText').value.trim();if(!c){alert('회사명!');return}if(!t){alert('자소서 내용!');return}data.coverLetters.unshift({id:Date.now(),company:c,position:document.getElementById('coverPosition').value,type:document.getElementById('coverType').value,research:document.getElementById('coverResearch').value,text:t,createdAt:new Date().toLocaleString('ko-KR')});document.getElementById('coverCompany').value='';document.getElementById('coverPosition').value='';document.getElementById('coverResearch').value='';document.getElementById('coverText').value='';save()}
+    function deleteCoverLetter(id){data.coverLetters=data.coverLetters.filter(c=>c.id!==id);save()}
+    function downloadCoverLetter(id){const c=data.coverLetters.find(x=>x.id===id);if(!c)return;const b=new Blob([`${c.company} ${c.position}\n자기소개서\n\n${c.text}`],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`${c.company}_자소서.txt`;a.click()}
+    function renderCoverLetters(){
+        document.getElementById('coverLetterList').innerHTML=data.coverLetters.length===0?'<div class="empty">자소서 없음</div>':data.coverLetters.map(c=>{
+            const tl=c.type==='public'?'🏛️ 공기업':'💼 사기업';
+            return `<div class="item"><div class="item-header"><div><div class="item-title">${tl} ${c.company} - ${c.position}</div><div class="item-meta">${c.createdAt}</div></div><div><button class="btn btn-secondary btn-small" onclick="openQualityCheck('${c.company.replace(/'/g,"\\'")}',\`${c.text.replace(/`/g,"'").replace(/\\/g,"\\\\")}\`,'${c.type||'private'}')">✓ 품질</button> <button class="btn btn-secondary btn-small" onclick="downloadCoverLetter(${c.id})">📥</button> <button class="btn btn-danger btn-small" onclick="deleteCoverLetter(${c.id})">🗑️</button></div></div>${c.research?`<div class="item-content"><strong>📍 연구:</strong> ${c.research.substring(0,80)}...</div>`:''}<div class="item-content">${c.text.substring(0,120)}...</div></div>`}).join('')}
+
+    // ===== QUALITY CHECK =====
+    function openQualityCheck(company,text,type){
+        const cl=document.getElementById('checklistContainer');
+        const items=type==='private'?[
+            ['S-T-A-R 구조로 작성됐는가?',/상황|배경|문제/.test(text)],
+            ['구체적 숫자/데이터가 있는가?',/\d+(%|명|개|개월|배|시간|원|건)/.test(text)],
+            ['내 주도성이 드러나는가?',/주도|주인의식|스스로|주체적/.test(text)],
+            ['글자 수 적절? (500-1500자)',text.length>=500&&text.length<=1500],
+            ['창의적/차별화된 표현이 있는가?',false],
+            ['회사 비전/문화와 연결했는가?',/(비전|문화|가치|미션)/.test(text)],
+            ['"왜 이 회사?"에 답이 있는가?',/(이 회사|우리 회사|귀사)/.test(text)],
+            ['오탈자/형식이 완벽한가?',false]
+        ]:[
+            ['공공가치/사회문제 해결이 드러나는가?',/(공공|사회|국민|공익)/.test(text)],
+            ['글자 수 적절? (500-1500자)',text.length>=500&&text.length<=1500],
+            ['공직소양(책임감/성실/청렴)이 드러나는가?',/(책임감|성실|신뢰|청렴)/.test(text)],
+            ['기관 역할/사명과 연결됐는가?',/(문제 해결|정책|법령|제도)/.test(text)],
+            ['팀워크/협력 능력이 드러나는가?',/(팀|협력|함께|소통|협업)/.test(text)],
+            ['기관 특성을 정확히 파악했는가?',false],
+            ['"왜 이 기관?"에 답이 있는가?',/(이 기관|귀 기관)/.test(text)],
+            ['정중한 표현이 완벽한가?',false]
+        ];
+        const label=type==='private'?'💼 사기업: 임팩트 & 성과 중심':'🏛️ 공기업: 공직소양 & 공공가치 중심';
+        cl.innerHTML=`<div style="margin-bottom:12px;padding:10px;background:#f5f7fa;border-radius:8px;font-size:12px;font-weight:600;color:#667eea">${label}</div><div class="checklist">${items.map((it,i)=>`<div class="checklist-item"><input type="checkbox" id="check${i}" onchange="updateQualityScore()" ${it[1]?'checked':''}><label for="check${i}">${it[0]}</label></div>`).join('')}</div>`;
+        document.getElementById('qualityModal').classList.add('active');updateQualityScore()}
+    function closeQualityModal(){document.getElementById('qualityModal').classList.remove('active')}
+    function updateQualityScore(){const checks=Array.from(document.querySelectorAll('#checklistContainer input[type=checkbox]')).filter(c=>c.checked).length;const b=document.getElementById('qualityBadge');b.textContent=`${checks}/8 - ${checks>=7?'우수':checks>=5?'보통':'부족'}`;b.className=`quality-badge ${checks>=7?'badge-green':checks>=5?'badge-yellow':'badge-red'}`}
+
+    // ===== EXPERIENCE =====
+    const typeIcons={project:'💻',internship:'🏢',education:'📚',award:'🏆',activity:'🌐'};
+    function addExperience(){const ti=document.getElementById('expTitle').value.trim();const s=document.getElementById('expS').value.trim();const a=document.getElementById('expA').value.trim();if(!ti){alert('제목!');return}if(!s||!a){alert('최소 S(상황)과 A(행동)은 입력!');return}data.experiences.unshift({id:Date.now(),title:ti,type:document.getElementById('expType').value,period:document.getElementById('expPeriod').value,star:{situation:s,task:document.getElementById('expT').value,action:a,result:document.getElementById('expR').value}});['expTitle','expPeriod','expS','expT','expA','expR'].forEach(id=>document.getElementById(id).value='');save()}
+    function deleteExperience(id){data.experiences=data.experiences.filter(e=>e.id!==id);save()}
+    function renderExperiences(){
+        document.getElementById('experienceList').innerHTML=data.experiences.length===0?'<div class="empty">경험 없음</div>':data.experiences.map(e=>{const s=e.star||{};return `<div class="item"><div class="item-header"><div><div class="item-title">${typeIcons[e.type]||''} ${e.title}</div><div class="item-meta">${e.period}</div></div><button class="btn btn-danger btn-small" onclick="deleteExperience(${e.id})">🗑️</button></div><div style="margin-top:8px;font-size:12px;line-height:1.8">${s.situation?`<div><strong>📍 상황:</strong> ${s.situation}</div>`:''}${s.task?`<div><strong>🎯 역할:</strong> ${s.task}</div>`:''}${s.action?`<div><strong>⚡ 행동:</strong> ${s.action}</div>`:''}${s.result?`<div style="padding:6px;background:#dcfce7;border-radius:4px;color:#16a34a;font-weight:600;margin-top:4px"><strong>✅ 결과:</strong> ${s.result}</div>`:'<div style="color:#dc2626">⚠️ 결과를 추가하면 더 강해집니다!</div>'}</div></div>`}).join('')}
+
+    // ===== COMPETENCY =====
+    const lvl={beginner:['초급','#fef3c7','#d97706'],intermediate:['중급','#fbbf24','#f59e0b'],advanced:['고급','#dcfce7','#16a34a']};
+    function addCompetency(){const n=document.getElementById('compName').value.trim();if(!n){alert('역량명!');return}data.competencies.unshift({id:Date.now(),name:n,desc:document.getElementById('compDesc').value,level:document.getElementById('compLevel').value,evidence:document.getElementById('compEvidence').value,createdAt:new Date().toLocaleString('ko-KR')});['compName','compDesc','compEvidence'].forEach(id=>document.getElementById(id).value='');save()}
+    function deleteCompetency(id){data.competencies=data.competencies.filter(c=>c.id!==id);save()}
+    function renderCompetencies(){
+        document.getElementById('competencyList').innerHTML=data.competencies.length===0?'<div class="empty">역량 없음</div>':data.competencies.map(c=>{const l=lvl[c.level]||lvl.beginner;const rel=data.experiences.filter(e=>{const et=(e.title+' '+(e.star?.action||'')).toLowerCase();return c.name.toLowerCase().split(/\s/).some(k=>k.length>1&&et.includes(k))});return `<div class="item"><div class="item-header"><div><div class="item-title">💪 ${c.name}</div><div class="item-meta">${c.createdAt}</div></div><button class="btn btn-danger btn-small" onclick="deleteCompetency(${c.id})">🗑️</button></div><div style="margin-top:8px"><div style="font-size:12px;margin-bottom:6px">${c.desc}</div><span class="badge" style="background:${l[1]};color:${l[2]}">${l[0]}</span><div style="font-size:12px;padding:8px;background:#f5f7fa;border-radius:6px;border-left:3px solid #667eea;margin-top:8px"><strong>✅ 증거:</strong> ${c.evidence}</div>${rel.length>0?`<div style="font-size:11px;padding:8px;background:#dcfce7;border-radius:6px;margin-top:6px"><strong>🔗 연결 경험 (${rel.length}):</strong> ${rel.map(e=>e.title).join(', ')}</div>`:''}</div></div>`}).join('')}
+
+    // ===== PORTFOLIO =====
+    function addPortfolio(){const n=document.getElementById('projName').value.trim();if(!n){alert('프로젝트명!');return}data.portfolio.unshift({id:Date.now(),name:n,desc:document.getElementById('projDesc').value,tech:document.getElementById('projTech').value,link:document.getElementById('projLink').value});['projName','projDesc','projTech','projLink'].forEach(id=>document.getElementById(id).value='');save()}
+    function deletePortfolio(id){data.portfolio=data.portfolio.filter(p=>p.id!==id);save()}
+    function renderPortfolio(){document.getElementById('portfolioList').innerHTML=data.portfolio.length===0?'<div class="empty">프로젝트 없음</div>':data.portfolio.map(p=>`<div class="item"><div class="item-header"><div class="item-title">📂 ${p.name}</div><button class="btn btn-danger btn-small" onclick="deletePortfolio(${p.id})">🗑️</button></div><div class="item-content">${p.desc}</div><div class="item-meta">${p.tech}${p.link?' | '+p.link:''}</div></div>`).join('')}
+
+    // ===== JOBS =====
+    const statusMap={apply:['지원','badge-blue'],doc:['서류합격','badge-purple'],'1st':['1차면접','badge-yellow'],'2nd':['2차면접','badge-yellow'],final:['최종면접','badge-yellow'],pass:['합격','badge-green'],fail:['불합격','badge-red']};
+    function addJob(){const c=document.getElementById('jobCompany').value.trim();if(!c){alert('회사명!');return}data.jobs.unshift({id:Date.now(),company:c,position:document.getElementById('jobPosition').value,date:document.getElementById('jobDate').value,status:document.getElementById('jobStatus').value,size:document.getElementById('jobSize').value});['jobCompany','jobPosition'].forEach(id=>document.getElementById(id).value='');save()}
+    function deleteJob(id){data.jobs=data.jobs.filter(j=>j.id!==id);save()}
+    function renderJobs(){document.getElementById('jobsList').innerHTML=data.jobs.length===0?'<div class="empty">지원 없음</div>':data.jobs.map(j=>{const st=statusMap[j.status]||['지원','badge-blue'];return `<div class="item"><div class="item-header"><div><div class="item-title">${j.company} - ${j.position}</div><div class="item-meta">${j.date} | ${j.size}</div></div><div><span class="badge ${st[1]}">${st[0]}</span> <button class="btn btn-danger btn-small" onclick="deleteJob(${j.id})">🗑️</button></div></div></div>`}).join('')}
+
+    // ===== INTERVIEW =====
+    const templates={basic:`【기본 질문 10선】\n1. 자기소개를 해주세요\n2. 성격의 장점은?\n3. 성격의 단점은?\n4. 팀원과 갈등 해결 경험?\n5. 가장 큰 실패와 교훈?\n6. 팀 프로젝트에서 내 역할?\n7. 리더십을 발휘한 경험?\n8. 왜 우리 회사에 지원했나?\n9. 이 직무를 어떻게 이해하나?\n10. 마지막으로 하고 싶은 말?`,job:`【직무별 질문】\n■ 개발직\n- 가장 자신있는 기술 스택?\n- 코드 리뷰 피드백 대응법?\n- 최근 관심 기술 트렌드?\n\n■ 마케팅직\n- 캠페인 진행 경험?\n- 마케팅 효과 측정 방법?\n\n■ HR직\n- 채용 프로세스 경험?\n- 조직 문화 구축 방법?`,personality:`【인성 질문】\n1. 어떤 상황에서 스트레스 받나?\n2. 스트레스 해소법?\n3. 10년 후 모습?\n4. 존경하는 인물?\n5. 최근 읽은 책?\n6. 워라밸에 대한 생각?\n7. 야근에 대한 생각?\n8. 자신만의 원칙이 있다면?`};
+    function loadTemplate(type){const cur=document.getElementById('intQ').value;document.getElementById('intQ').value=cur?(cur+'\n\n'+templates[type]):templates[type];alert('✅ 템플릿 로드!')}
+    function addInterview(){const c=document.getElementById('intCompany').value.trim();if(!c){alert('회사명!');return}data.interviews.unshift({id:Date.now(),company:c,jobTitle:document.getElementById('intJob').value,question:document.getElementById('intQ').value,answer:document.getElementById('intA').value,createdAt:new Date().toLocaleString('ko-KR')});['intCompany','intJob','intQ','intA'].forEach(id=>document.getElementById(id).value='');save()}
+    function deleteInterview(id){data.interviews=data.interviews.filter(i=>i.id!==id);save()}
+    function renderInterviews(){document.getElementById('interviewList').innerHTML=data.interviews.length===0?'<div class="empty">면접 준비 없음</div>':data.interviews.map(i=>`<div class="item"><div class="item-header"><div><div class="item-title">🤝 ${i.company} ${i.jobTitle?'- '+i.jobTitle:''}</div><div class="item-meta">${i.createdAt||''}</div></div><button class="btn btn-danger btn-small" onclick="deleteInterview(${i.id})">🗑️</button></div>${i.question?`<div style="margin-top:8px;padding:8px;background:#f0f0f0;border-radius:6px;border-left:3px solid #667eea;font-size:12px;white-space:pre-wrap">${i.question.substring(0,200)}${i.question.length>200?'...':''}</div>`:''}${i.answer?`<div style="margin-top:6px;padding:8px;background:#f0fdf4;border-radius:6px;border-left:3px solid #16a34a;font-size:12px;white-space:pre-wrap">${i.answer.substring(0,200)}${i.answer.length>200?'...':''}</div>`:'<div style="margin-top:6px;padding:8px;background:#fee2e2;border-radius:6px;color:#dc2626;font-size:12px"><strong>⚠️ 답변 미작성</strong></div>'}</div>`).join('')}
+
+    // ===== KNOWLEDGE (시사상식) =====
+    const quizDB=[
+        {cat:'economy',q:'GDP는 무엇의 약자인가?',options:['Gross Domestic Product','General Development Plan','Global Digital Platform','Government Debt Policy'],answer:0,explain:'GDP(국내총생산)는 Gross Domestic Product의 약자로, 한 나라의 영토 내에서 일정 기간 생산된 재화와 서비스의 시장가치 총합입니다.'},
+        {cat:'economy',q:'기준금리를 결정하는 한국의 기관은?',options:['기획재정부','한국은행','금융위원회','국민연금공단'],answer:1,explain:'한국은행 금융통화위원회가 기준금리를 결정합니다. 기준금리는 경제 전반의 금리 수준에 영향을 미칩니다.'},
+        {cat:'economy',q:'물가 상승과 경기 침체가 동시에 나타나는 현상은?',options:['인플레이션','디플레이션','스태그플레이션','리플레이션'],answer:2,explain:'스태그플레이션(Stagflation)은 경기 침체(Stagnation)와 물가 상승(Inflation)이 동시에 나타나는 현상입니다.'},
+        {cat:'economy',q:'ESG에서 S가 의미하는 것은?',options:['Safety','Social','Sustainability','Strategy'],answer:1,explain:'ESG는 Environment(환경), Social(사회), Governance(지배구조)의 약자로, 기업의 비재무적 성과를 평가하는 지표입니다.'},
+        {cat:'economy',q:'CPI는 무엇을 측정하는 지표인가?',options:['소비자물가','생산자물가','주택가격','환율변동'],answer:0,explain:'CPI(Consumer Price Index, 소비자물가지수)는 소비자가 구입하는 상품과 서비스의 가격 변동을 측정합니다.'},
+        {cat:'politics',q:'한국의 삼권분립에 해당하지 않는 것은?',options:['입법부','행정부','사법부','감사원'],answer:3,explain:'삼권분립은 입법부(국회), 행정부(정부), 사법부(법원)로 나뉩니다. 감사원은 행정부 소속 독립기관입니다.'},
+        {cat:'politics',q:'국회의원의 임기는 몇 년인가?',options:['3년','4년','5년','6년'],answer:1,explain:'대한민국 국회의원의 임기는 4년입니다. 대통령은 5년 단임제입니다.'},
+        {cat:'politics',q:'헌법재판소 재판관의 수는?',options:['7명','9명','11명','15명'],answer:1,explain:'헌법재판소는 9명의 재판관으로 구성되며, 대통령·국회·대법원장이 각 3명씩 선출합니다.'},
+        {cat:'politics',q:'필리버스터는 무엇인가?',options:['대통령 거부권','무제한 토론','국민투표','탄핵소추'],answer:1,explain:'필리버스터(Filibuster)는 합법적인 의사진행 방해 수단으로, 의원이 무제한 토론을 통해 법안 통과를 지연시키는 것입니다.'},
+        {cat:'society',q:'합계출산율이 2.1 미만이면 어떤 상태인가?',options:['인구 증가','인구 유지','인구 감소','인구 폭발'],answer:2,explain:'합계출산율 2.1은 인구 대체 수준입니다. 이 아래면 장기적으로 인구가 감소합니다. 한국은 0.7대로 세계 최저 수준입니다.'},
+        {cat:'society',q:'젠트리피케이션의 의미는?',options:['도시 슬럼화','도시 재생으로 원주민 밀려남','교외 확산','스마트시티 전환'],answer:1,explain:'젠트리피케이션은 낙후 지역이 개발되면서 임대료가 오르고 원래 살던 사람들이 밀려나는 현상입니다.'},
+        {cat:'society',q:'MZ세대의 M은 무엇을 의미하는가?',options:['Modern','Mobile','Millennial','Multi'],answer:2,explain:'MZ세대는 밀레니얼(Millennial, 1981~1996)과 Z세대(1997~2012)를 합친 용어입니다.'},
+        {cat:'intl',q:'NATO의 본부는 어디에 있는가?',options:['뉴욕','제네바','브뤼셀','파리'],answer:2,explain:'NATO(북대서양조약기구)의 본부는 벨기에 브뤼셀에 있습니다.'},
+        {cat:'intl',q:'BRICS에 속하지 않는 나라는?',options:['브라질','한국','인도','중국'],answer:1,explain:'BRICS는 Brazil, Russia, India, China, South Africa의 약자입니다. 2024년부터 확대 BRICS에 이란, 이집트 등이 추가되었습니다.'},
+        {cat:'intl',q:'파리기후협약의 목표 온도 상승 제한은?',options:['1.0℃','1.5℃','2.0℃','2.5℃'],answer:1,explain:'파리기후협약은 산업화 이전 대비 지구 평균 온도 상승을 1.5℃ 이내로 제한하는 것을 목표로 합니다.'},
+        {cat:'intl',q:'G20 정상회의에 참여하는 국가 수는?',options:['15개국','20개국','25개국','30개국'],answer:1,explain:'G20은 주요 20개국(19개국 + EU)의 정상회의로, 세계 GDP의 약 85%를 차지합니다.'},
+        {cat:'tech',q:'ChatGPT를 개발한 회사는?',options:['Google','Microsoft','OpenAI','Meta'],answer:2,explain:'ChatGPT는 OpenAI가 개발한 대규모 언어 모델(LLM) 기반 AI 챗봇입니다.'},
+        {cat:'tech',q:'블록체인의 핵심 특징은?',options:['중앙 집중화','탈중앙화','익명성','무료 거래'],answer:1,explain:'블록체인은 탈중앙화된 분산 원장 기술로, 데이터를 여러 노드에 분산 저장하여 위변조를 방지합니다.'},
+        {cat:'tech',q:'반도체 공정에서 nm(나노미터)가 작을수록?',options:['성능이 낮다','전력 소비가 많다','성능이 높다','크기가 크다'],answer:2,explain:'반도체 공정의 nm가 작을수록 트랜지스터를 더 많이 집적할 수 있어 성능이 높아지고 전력 소비가 줄어듭니다.'},
+        {cat:'tech',q:'제로트러스트(Zero Trust) 보안의 원칙은?',options:['모든 것을 신뢰','내부만 신뢰','아무것도 신뢰하지 않음','외부만 차단'],answer:2,explain:'제로트러스트는 "Never Trust, Always Verify" 원칙으로, 내부/외부 구분 없이 모든 접근을 검증합니다.'}
+    ];
+
+    let currentQuiz=[];let quizIndex=0;let quizCategory='all';let quizAnswered=false;
+    function setQuizCategory(cat){quizCategory=cat;document.querySelectorAll('.quiz-category-btn').forEach(b=>{b.classList.toggle('active',b.textContent.includes(cat==='all'?'전체':cat==='economy'?'경제':cat==='politics'?'정치':cat==='society'?'사회':cat==='intl'?'국제':'IT'))})}
+
+    function startQuiz(){
+        const pool=quizCategory==='all'?[...quizDB]:quizDB.filter(q=>q.cat===quizCategory);
+        currentQuiz=pool.sort(()=>Math.random()-.5).slice(0,5);quizIndex=0;quizAnswered=false;showQuestion()
+    }
+
+    function showQuestion(){
+        if(quizIndex>=currentQuiz.length){showQuizResult();return}
+        const q=currentQuiz[quizIndex];quizAnswered=false;
+        document.getElementById('quizArea').innerHTML=`
+            <div class="quiz-progress">${currentQuiz.map((_,i)=>`<div class="quiz-dot ${i<quizIndex?(currentQuiz[i].userAnswer===currentQuiz[i].answer?'done':'wrong-dot'):i===quizIndex?'current':''}"></div>`).join('')}</div>
+            <div class="quiz-card">
+                <div style="font-size:12px;color:#94a3b8;margin-bottom:8px">${quizIndex+1}/5</div>
+                <div class="quiz-question">${q.q}</div>
+                <div class="quiz-options">${q.options.map((o,i)=>`<div class="quiz-option" onclick="selectAnswer(${i})">${String.fromCharCode(9312+i)} ${o}</div>`).join('')}</div>
+            </div>`
+    }
+
+    function selectAnswer(idx){
+        if(quizAnswered)return;quizAnswered=true;
+        const q=currentQuiz[quizIndex];q.userAnswer=idx;
+        data.quiz.total++;
+        const opts=document.querySelectorAll('.quiz-option');
+        opts.forEach((o,i)=>{o.classList.add('disabled');if(i===q.answer)o.classList.add('correct');if(i===idx&&idx!==q.answer)o.classList.add('wrong')});
+        if(idx===q.answer){data.quiz.correct++}else{data.quiz.wrongNotes.unshift({q:q.q,yourAnswer:q.options[idx],correctAnswer:q.options[q.answer],explain:q.explain,date:new Date().toLocaleDateString('ko-KR')});if(data.quiz.wrongNotes.length>50)data.quiz.wrongNotes.pop()}
+        save();
+        const area=document.getElementById('quizArea');
+        area.innerHTML+=`<div class="quiz-explanation"><strong>${idx===q.answer?'✅ 정답!':'❌ 오답!'}</strong><br>${q.explain}</div><div style="text-align:center;margin-top:12px"><button class="btn btn-primary" onclick="quizIndex++;showQuestion()">다음 문제 →</button></div>`
+    }
+
+    function showQuizResult(){
+        const correct=currentQuiz.filter(q=>q.userAnswer===q.answer).length;
+        document.getElementById('quizArea').innerHTML=`<div class="quiz-card"><div style="font-size:48px;margin-bottom:12px">${correct>=4?'🎉':correct>=2?'💪':'📚'}</div><div class="quiz-question">결과: ${correct}/5 정답!</div><p style="color:#94a3b8;margin-bottom:16px">${correct>=4?'훌륭합니다! 시사 감각이 뛰어나요':correct>=2?'조금만 더! 오답노트를 확인하세요':'오답노트를 활용해 복습하세요'}</p><button class="btn btn-primary" onclick="startQuiz()" style="padding:12px 28px">다시 풀기</button></div>`;
+        renderWrongNotes()
+    }
+
+    function renderWrongNotes(){
+        document.getElementById('wrongCount').textContent=data.quiz.wrongNotes.length;
+        document.getElementById('totalCorrect').textContent=data.quiz.correct;
+        document.getElementById('wrongNoteList').innerHTML=data.quiz.wrongNotes.length===0?'<div class="empty">오답 없음</div>':data.quiz.wrongNotes.slice(0,10).map(w=>`<div style="padding:8px;background:#fff5f5;border-radius:6px;margin-bottom:6px;font-size:12px;border-left:3px solid #dc2626"><strong>Q:</strong> ${w.q}<br><span style="color:#dc2626">내 답: ${w.yourAnswer}</span><br><span style="color:#16a34a">정답: ${w.correctAnswer}</span><br><span style="color:#64748b">${w.explain.substring(0,60)}...</span></div>`).join('')
+    }
+
+    // ===== TIMER =====
+    let timerInterval=null;let timerSeconds=0;let timerRunning=false;
+    function toggleTimer(){
+        if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timerStartBtn').textContent='▶';document.getElementById('timerStartBtn').className='timer-btn timer-start'}
+        else{timerRunning=true;document.getElementById('timerStartBtn').textContent='⏸';document.getElementById('timerStartBtn').className='timer-btn timer-pause';timerInterval=setInterval(()=>{timerSeconds++;const h=Math.floor(timerSeconds/3600);const m=Math.floor((timerSeconds%3600)/60);const s=timerSeconds%60;document.getElementById('timerDisplay').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`},1000)}
+    }
+    function resetTimer(){
+        if(timerSeconds>60){const subj=document.getElementById('timerSubject').value||'기타';data.timerLogs.unshift({id:Date.now(),subject:subj,seconds:timerSeconds,date:new Date().toLocaleDateString('ko-KR'),time:new Date().toLocaleTimeString('ko-KR')});save()}
+        clearInterval(timerInterval);timerRunning=false;timerSeconds=0;document.getElementById('timerDisplay').textContent='00:00:00';document.getElementById('timerStartBtn').textContent='▶';document.getElementById('timerStartBtn').className='timer-btn timer-start'
+    }
+    function renderTimerLogs(){
+        const today=new Date().toLocaleDateString('ko-KR');const todayLogs=data.timerLogs.filter(l=>l.date===today);
+        document.getElementById('timerLogs').innerHTML=todayLogs.length===0?'<div class="empty">오늘 기록 없음</div>':todayLogs.map(l=>`<div class="timer-log"><span>${l.subject}</span><span>${Math.floor(l.seconds/60)}분 ${l.seconds%60}초</span><span>${l.time}</span></div>`).join('');
+        const todaySec=todayLogs.reduce((a,l)=>a+l.seconds,0);
+        document.getElementById('todayStudy').textContent=`${String(Math.floor(todaySec/3600)).padStart(2,'0')}:${String(Math.floor((todaySec%3600)/60)).padStart(2,'0')}:${String(todaySec%60).padStart(2,'0')}`
+    }
+    function updateTimerStats(){
+        const today=new Date().toLocaleDateString('ko-KR');
+        const todaySec=data.timerLogs.filter(l=>l.date===today).reduce((a,l)=>a+l.seconds,0);
+        const allSec=data.timerLogs.reduce((a,l)=>a+l.seconds,0);
+        document.getElementById('todayTotal').textContent=Math.floor(todaySec/60)+'분';
+        document.getElementById('allTotal').textContent=Math.floor(allSec/60)+'분';
+        const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
+        const weekSec=data.timerLogs.filter(l=>new Date(l.date)>=weekAgo).reduce((a,l)=>a+l.seconds,0);
+        document.getElementById('weekTotal').textContent=Math.floor(weekSec/60)+'분'
+    }
+
+    // ===== MEMO =====
+    const catIcons={general:'📋',recruit:'📰',company:'🏢',idea:'💡'};
+    function addMemo(){const t=document.getElementById('memoTitle').value.trim();if(!t){alert('제목!');return}data.memos.unshift({id:Date.now(),title:t,cat:document.getElementById('memoCat').value,content:document.getElementById('memoContent').value,createdAt:new Date().toLocaleString('ko-KR')});['memoTitle','memoContent'].forEach(id=>document.getElementById(id).value='');save()}
+    function deleteMemo(id){data.memos=data.memos.filter(m=>m.id!==id);save()}
+    function renderMemos(){document.getElementById('memoList').innerHTML=data.memos.length===0?'<div class="empty">메모 없음</div>':data.memos.map(m=>`<div class="memo-item"><div class="item-header"><div><div class="item-title">${catIcons[m.cat]||'📋'} ${m.title}</div><div class="item-meta">${m.createdAt}</div></div><button class="btn btn-danger btn-small" onclick="deleteMemo(${m.id})">🗑️</button></div><div class="item-content" style="margin-top:6px;white-space:pre-wrap">${m.content.substring(0,200)}${m.content.length>200?'...':''}</div></div>`).join('')}
+
+    // ===== TODO =====
+    function addTodo(){const t=document.getElementById('todoText').value.trim();if(!t){alert('할일!');return}data.todos.unshift({id:Date.now(),text:t,priority:document.getElementById('todoPriority').value,due:document.getElementById('todoDue').value,done:false});document.getElementById('todoText').value='';save()}
+    function toggleTodo(id){const t=data.todos.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+    function deleteTodo(id){data.todos=data.todos.filter(t=>t.id!==id);save()}
+    function renderTodos(){
+        const sorted=[...data.todos].sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;const p={high:0,mid:1,low:2};return(p[a.priority]||1)-(p[b.priority]||1)});
+        document.getElementById('todoList').innerHTML=sorted.length===0?'<div class="empty">할일 없음</div>':sorted.map(t=>`<div class="todo-item ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id})"><div class="todo-text">${t.text}</div>${t.due?`<span style="font-size:10px;color:#94a3b8">${t.due}</span>`:''}<span class="todo-priority priority-${t.priority}">${t.priority==='high'?'높음':t.priority==='mid'?'보통':'낮음'}</span><button class="btn btn-danger btn-small" onclick="deleteTodo(${t.id})" style="padding:2px 6px">✕</button></div>`).join('')
+    }
+
+    // ===== INIT =====
+    load();
+    </script>
+</body>
+</html>
